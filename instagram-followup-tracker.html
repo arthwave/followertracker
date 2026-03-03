@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FollowUp — Instagram Outreach Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --surface2: #1a1a24;
+    --border: #2a2a3a;
+    --accent: #c850f0;
+    --accent2: #f05050;
+    --accent3: #50c8f0;
+    --text: #e8e8f0;
+    --muted: #6666888;
+    --muted2: #44445a;
+    --day1: #50c8f0;
+    --day2: #c850f0;
+    --day3: #f05080;
+    --done: #50f0a0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    background-image: radial-gradient(ellipse at 20% 0%, rgba(200,80,240,0.07) 0%, transparent 60%),
+                      radial-gradient(ellipse at 80% 100%, rgba(80,200,240,0.05) 0%, transparent 60%);
+  }
+
+  header {
+    padding: 2rem 2.5rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.5rem;
+    letter-spacing: -0.03em;
+    background: linear-gradient(90deg, #c850f0, #50c8f0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .logo span {
+    font-weight: 400;
+    color: var(--muted2);
+    -webkit-text-fill-color: #44445a;
+    font-size: 0.85rem;
+    margin-left: 0.5rem;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+
+  .today-badge {
+    font-size: 0.7rem;
+    color: #888;
+    padding: 0.3rem 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    letter-spacing: 0.05em;
+  }
+
+  .main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 2rem;
+  }
+
+  /* Stats row */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.2rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .stat-card.s1::before { background: var(--day1); }
+  .stat-card.s2::before { background: var(--day2); }
+  .stat-card.s3::before { background: var(--day3); }
+  .stat-card.s4::before { background: var(--done); }
+  .stat-card.s0::before { background: var(--border); }
+
+  .stat-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: #666;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 2rem;
+    line-height: 1;
+  }
+
+  /* Today's queue */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #aaa;
+  }
+
+  /* Add follower form */
+  .add-form {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    flex: 1;
+    min-width: 180px;
+  }
+
+  .form-group label {
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #666;
+  }
+
+  input[type="text"], input[type="email"], textarea, select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 0.65rem 0.9rem;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+
+  input:focus, textarea:focus, select:focus {
+    border-color: var(--accent);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 80px;
+  }
+
+  button {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    cursor: pointer;
+    border: none;
+    border-radius: 2px;
+    padding: 0.65rem 1.25rem;
+    transition: all 0.15s;
+    letter-spacing: 0.05em;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+    font-weight: 500;
+  }
+
+  .btn-primary:hover { opacity: 0.85; transform: translateY(-1px); }
+
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-secondary:hover { border-color: var(--accent); }
+
+  .btn-danger {
+    background: transparent;
+    color: #666;
+    border: 1px solid transparent;
+    padding: 0.4rem 0.6rem;
+    font-size: 0.7rem;
+  }
+
+  .btn-danger:hover { color: var(--accent2); border-color: var(--accent2); }
+
+  .btn-done {
+    background: transparent;
+    color: #666;
+    border: 1px solid var(--border);
+    padding: 0.4rem 0.8rem;
+    font-size: 0.7rem;
+  }
+
+  .btn-done:hover { color: var(--done); border-color: var(--done); }
+
+  /* Follower table */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead th {
+    padding: 0.8rem 1.25rem;
+    text-align: left;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #555;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+    font-weight: 400;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: background 0.15s;
+  }
+
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface2); }
+
+  td {
+    padding: 0.85rem 1.25rem;
+    font-size: 0.82rem;
+    vertical-align: middle;
+  }
+
+  .username {
+    font-weight: 500;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .username a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .username a:hover { color: var(--accent3); }
+
+  .at { color: #555; font-size: 0.7rem; }
+
+  .day-badge {
+    display: inline-block;
+    padding: 0.25rem 0.6rem;
+    border-radius: 2px;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    border: 1px solid currentColor;
+  }
+
+  .day-1 { color: var(--day1); background: rgba(80,200,240,0.08); }
+  .day-2 { color: var(--day2); background: rgba(200,80,240,0.08); }
+  .day-3 { color: var(--day3); background: rgba(240,80,128,0.08); }
+  .day-done { color: var(--done); background: rgba(80,240,160,0.08); }
+  .day-overdue { color: var(--accent2); background: rgba(240,80,80,0.08); }
+
+  .action-row {
+    display: flex;
+    gap: 0.4rem;
+    align-items: center;
+  }
+
+  .empty-state {
+    padding: 3rem;
+    text-align: center;
+    color: #444;
+    font-size: 0.85rem;
+  }
+
+  .empty-state .icon { font-size: 2rem; margin-bottom: 0.75rem; }
+
+  /* CSV import */
+  .import-section {
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .import-title {
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #666;
+    margin-bottom: 0.75rem;
+  }
+
+  .import-row {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  /* Email config */
+  .email-config {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .config-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  @media (max-width: 600px) {
+    .config-grid { grid-template-columns: 1fr; }
+    .main { padding: 1rem; }
+    header { padding: 1.25rem 1rem; }
+  }
+
+  .msg-templates {
+    margin-top: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .notify-bar {
+    background: rgba(80,240,160,0.1);
+    border: 1px solid rgba(80,240,160,0.3);
+    border-radius: 2px;
+    padding: 0.6rem 1rem;
+    font-size: 0.78rem;
+    color: var(--done);
+    margin-bottom: 1rem;
+    display: none;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 1.75rem 0;
+  }
+
+  .overdue-alert {
+    background: rgba(240,80,80,0.08);
+    border: 1px solid rgba(240,80,80,0.3);
+    border-radius: 2px;
+    padding: 0.6rem 1rem;
+    font-size: 0.78rem;
+    color: var(--accent2);
+    margin-bottom: 1rem;
+    display: none;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+    width: fit-content;
+  }
+
+  .tab {
+    padding: 0.5rem 1.2rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    background: var(--surface);
+    color: #666;
+    border: none;
+    border-right: 1px solid var(--border);
+    font-family: 'DM Mono', monospace;
+    transition: all 0.15s;
+  }
+
+  .tab:last-child { border-right: none; }
+  .tab.active { background: var(--accent); color: white; }
+  .tab:not(.active):hover { color: var(--text); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">FollowUp<span>// instagram outreach tracker</span></div>
+  </div>
+  <div class="header-actions">
+    <div class="today-badge" id="todayLabel"></div>
+    <button class="btn-secondary" onclick="sendEmailReminder()">⟳ Send Today's Reminder</button>
+  </div>
+</header>
+
+<div class="main">
+
+  <div class="notify-bar" id="notifyBar"></div>
+  <div class="overdue-alert" id="overdueAlert"></div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat-card s0">
+      <div class="stat-label">Total Active</div>
+      <div class="stat-value" id="statTotal">0</div>
+    </div>
+    <div class="stat-card s1">
+      <div class="stat-label">Day 1 Today</div>
+      <div class="stat-value" id="statDay1">0</div>
+    </div>
+    <div class="stat-card s2">
+      <div class="stat-label">Day 2 Today</div>
+      <div class="stat-value" id="statDay2">0</div>
+    </div>
+    <div class="stat-card s3">
+      <div class="stat-label">Day 3 Today</div>
+      <div class="stat-value" id="statDay3">0</div>
+    </div>
+    <div class="stat-card s4">
+      <div class="stat-label">Completed</div>
+      <div class="stat-value" id="statDone">0</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('tracker')">Tracker</button>
+    <button class="tab" onclick="switchTab('add')">+ Add Followers</button>
+    <button class="tab" onclick="switchTab('settings')">Settings</button>
+  </div>
+
+  <!-- TRACKER TAB -->
+  <div class="tab-content active" id="tab-tracker">
+    <div class="section-header">
+      <div class="section-title">Today's Queue</div>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+        <select id="filterSelect" onchange="renderTable()" style="padding:0.4rem 0.7rem;font-size:0.72rem;width:auto">
+          <option value="all">All followers</option>
+          <option value="today">Due today</option>
+          <option value="day1">Day 1</option>
+          <option value="day2">Day 2</option>
+          <option value="day3">Day 3</option>
+          <option value="done">Completed</option>
+          <option value="overdue">Overdue</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Username</th>
+            <th>Followed On</th>
+            <th>Stage</th>
+            <th>Last Action</th>
+            <th>Notes</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="followerTable">
+          <tr><td colspan="6" class="empty-state"><div class="icon">◎</div>No followers yet. Add some in the "Add Followers" tab.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ADD TAB -->
+  <div class="tab-content" id="tab-add">
+    <div class="section-title" style="margin-bottom:1rem">Add Single Follower</div>
+    <div class="add-form">
+      <div class="form-group">
+        <label>Instagram Username</label>
+        <input type="text" id="inputUsername" placeholder="@username" />
+      </div>
+      <div class="form-group">
+        <label>Followed On (leave blank = today)</label>
+        <input type="date" id="inputDate" style="background:var(--bg);border:1px solid var(--border);border-radius:2px;padding:0.65rem 0.9rem;color:var(--text);font-family:'DM Mono',monospace;font-size:0.85rem;outline:none;width:100%" />
+      </div>
+      <div class="form-group" style="min-width:200px">
+        <label>Notes (optional)</label>
+        <input type="text" id="inputNotes" placeholder="e.g. came from reel" />
+      </div>
+      <button class="btn-primary" onclick="addFollower()" style="white-space:nowrap;align-self:flex-end">Add Follower</button>
+    </div>
+
+    <hr class="divider">
+
+    <div class="section-title" style="margin-bottom:1rem">Bulk Import (CSV / List)</div>
+    <div class="import-section">
+      <div class="import-title">Paste Usernames — one per line, or comma-separated (from Phantombuster CSV)</div>
+      <div class="import-row">
+        <textarea id="bulkInput" placeholder="@username1&#10;@username2&#10;username3" style="flex:1;min-width:220px"></textarea>
+        <div style="display:flex;flex-direction:column;gap:0.5rem">
+          <button class="btn-primary" onclick="bulkImport()">Import List</button>
+          <label class="btn-secondary" style="cursor:pointer;text-align:center;padding:0.65rem 1.25rem;font-size:0.8rem;border:1px solid var(--border);border-radius:2px">
+            📂 Upload CSV
+            <input type="file" accept=".csv" onchange="importCSV(event)" style="display:none">
+          </label>
+        </div>
+      </div>
+      <div style="margin-top:0.75rem;font-size:0.7rem;color:#555">
+        Phantombuster exports a CSV — just upload it. Column named "username" or "Username" will be auto-detected.
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS TAB -->
+  <div class="tab-content" id="tab-settings">
+    <div class="section-title" style="margin-bottom:1rem">Email Reminder Config</div>
+    <div class="email-config">
+      <div class="config-grid">
+        <div class="form-group">
+          <label>Your Email</label>
+          <input type="email" id="cfgEmail" placeholder="you@email.com" oninput="saveConfig()" />
+        </div>
+        <div class="form-group">
+          <label>Your Instagram Handle</label>
+          <input type="text" id="cfgHandle" placeholder="@yourpage" oninput="saveConfig()" />
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-bottom:0.75rem;margin-top:1rem">Message Templates</div>
+      <div style="font-size:0.72rem;color:#555;margin-bottom:0.75rem">
+        Use {username} as a placeholder — it'll be auto-filled in the reminder email.
+      </div>
+      <div class="msg-templates">
+        <div class="form-group">
+          <label>Day 1 Message</label>
+          <textarea id="tpl1" oninput="saveConfig()" placeholder="Hey {username}! Thanks for following..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Day 2 Message</label>
+          <textarea id="tpl2" oninput="saveConfig()" placeholder="Hey {username}, just wanted to follow up..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Day 3 Message</label>
+          <textarea id="tpl3" oninput="saveConfig()" placeholder="Hey {username}, last message from me..."></textarea>
+        </div>
+      </div>
+      <button class="btn-primary" style="margin-top:1rem" onclick="saveConfig();notify('Settings saved!')">Save Settings</button>
+    </div>
+
+    <hr class="divider">
+    <div class="section-title" style="margin-bottom:0.75rem">Data</div>
+    <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+      <button class="btn-secondary" onclick="exportData()">Export Data (JSON)</button>
+      <button class="btn-secondary" onclick="importData()">Import Data (JSON)</button>
+      <button class="btn-danger" style="border:1px solid var(--border)" onclick="clearAll()">⚠ Clear All Data</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────
+let followers = [];
+let config = {
+  email: '',
+  handle: '',
+  tpl1: 'Hey {username}! Thanks so much for following — I really appreciate the support. Would love to connect and learn more about what brought you here!',
+  tpl2: 'Hey {username}, just circling back from my last message. I\'d love to chat if you\'re open to it. No pressure at all!',
+  tpl3: 'Hey {username}, last one from me — I know inboxes get busy! If you ever want to connect or have questions, I\'m always here. Cheers!'
+};
+
+const STORAGE_KEY = 'followup_followers';
+const CONFIG_KEY = 'followup_config';
+
+// ── Persistence ────────────────────────────────────────────────
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(followers));
+}
+
+function load() {
+  try {
+    const f = localStorage.getItem(STORAGE_KEY);
+    if (f) followers = JSON.parse(f);
+    const c = localStorage.getItem(CONFIG_KEY);
+    if (c) config = { ...config, ...JSON.parse(c) };
+  } catch(e) {}
+}
+
+function saveConfig() {
+  config.email = document.getElementById('cfgEmail').value;
+  config.handle = document.getElementById('cfgHandle').value;
+  config.tpl1 = document.getElementById('tpl1').value;
+  config.tpl2 = document.getElementById('tpl2').value;
+  config.tpl3 = document.getElementById('tpl3').value;
+  localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+}
+
+function loadConfigUI() {
+  document.getElementById('cfgEmail').value = config.email || '';
+  document.getElementById('cfgHandle').value = config.handle || '';
+  document.getElementById('tpl1').value = config.tpl1 || '';
+  document.getElementById('tpl2').value = config.tpl2 || '';
+  document.getElementById('tpl3').value = config.tpl3 || '';
+}
+
+// ── Helpers ────────────────────────────────────────────────────
+function today() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function daysSince(dateStr) {
+  const start = new Date(dateStr);
+  const now = new Date();
+  now.setHours(0,0,0,0);
+  start.setHours(0,0,0,0);
+  return Math.floor((now - start) / 86400000);
+}
+
+function getStage(f) {
+  if (f.done) return 'done';
+  const days = daysSince(f.date);
+  if (days === 0) return 'day1';
+  if (days === 1) return 'day2';
+  if (days === 2) return 'day3';
+  return 'overdue';
+}
+
+function stageBadge(stage) {
+  const labels = { day1: 'Day 1', day2: 'Day 2', day3: 'Day 3', done: 'Done ✓', overdue: 'Overdue!' };
+  return `<span class="day-badge day-${stage}">${labels[stage]}</span>`;
+}
+
+function fmtDate(d) {
+  return new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month:'short', day:'numeric' });
+}
+
+function cleanUsername(u) {
+  return u.trim().replace(/^@/, '');
+}
+
+// ── Add Followers ──────────────────────────────────────────────
+function addFollower() {
+  const raw = document.getElementById('inputUsername').value.trim();
+  if (!raw) return;
+  const username = cleanUsername(raw);
+  const date = document.getElementById('inputDate').value || today();
+  const notes = document.getElementById('inputNotes').value.trim();
+
+  if (followers.find(f => f.username.toLowerCase() === username.toLowerCase())) {
+    notify('Already tracking @' + username, true); return;
+  }
+
+  followers.unshift({ id: Date.now(), username, date, notes, done: false, lastAction: null });
+  save(); renderTable(); updateStats();
+  document.getElementById('inputUsername').value = '';
+  document.getElementById('inputNotes').value = '';
+  notify('Added @' + username + ' to tracker');
+  switchTab('tracker');
+}
+
+function bulkImport() {
+  const raw = document.getElementById('bulkInput').value;
+  const lines = raw.split(/[\n,]+/).map(l => l.trim()).filter(Boolean);
+  let added = 0;
+  lines.forEach(line => {
+    const username = cleanUsername(line);
+    if (!username) return;
+    if (followers.find(f => f.username.toLowerCase() === username.toLowerCase())) return;
+    followers.unshift({ id: Date.now() + Math.random(), username, date: today(), notes: '', done: false, lastAction: null });
+    added++;
+  });
+  save(); renderTable(); updateStats();
+  document.getElementById('bulkInput').value = '';
+  notify(`Imported ${added} follower(s)`);
+  switchTab('tracker');
+}
+
+function importCSV(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const text = e.target.result;
+    const lines = text.split('\n');
+    const header = lines[0].split(',').map(h => h.trim().toLowerCase().replace(/"/g,''));
+    const uIdx = header.findIndex(h => h.includes('username') || h === 'user' || h === 'handle');
+    let added = 0;
+    lines.slice(1).forEach(line => {
+      if (!line.trim()) return;
+      const cols = line.split(',').map(c => c.trim().replace(/"/g,''));
+      const raw = uIdx >= 0 ? cols[uIdx] : cols[0];
+      const username = cleanUsername(raw || '');
+      if (!username) return;
+      if (followers.find(f => f.username.toLowerCase() === username.toLowerCase())) return;
+      followers.unshift({ id: Date.now() + Math.random(), username, date: today(), notes: 'CSV import', done: false, lastAction: null });
+      added++;
+    });
+    save(); renderTable(); updateStats();
+    notify(`Imported ${added} follower(s) from CSV`);
+    switchTab('tracker');
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ── Table Render ───────────────────────────────────────────────
+function renderTable() {
+  const filter = document.getElementById('filterSelect').value;
+  const tbody = document.getElementById('followerTable');
+  let list = [...followers];
+
+  if (filter === 'today') list = list.filter(f => !f.done && ['day1','day2','day3'].includes(getStage(f)));
+  else if (filter === 'day1') list = list.filter(f => getStage(f) === 'day1');
+  else if (filter === 'day2') list = list.filter(f => getStage(f) === 'day2');
+  else if (filter === 'day3') list = list.filter(f => getStage(f) === 'day3');
+  else if (filter === 'done') list = list.filter(f => f.done);
+  else if (filter === 'overdue') list = list.filter(f => getStage(f) === 'overdue');
+
+  if (!list.length) {
+    tbody.innerHTML = `<tr><td colspan="6" class="empty-state"><div class="icon">◎</div>Nothing here yet.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = list.map(f => {
+    const stage = getStage(f);
+    const ig = `https://instagram.com/${f.username}`;
+    return `
+      <tr>
+        <td class="username">
+          <a href="${ig}" target="_blank">@${f.username}</a>
+        </td>
+        <td style="color:#888">${fmtDate(f.date)}</td>
+        <td>${stageBadge(stage)}</td>
+        <td style="color:#666;font-size:0.75rem">${f.lastAction ? fmtDate(f.lastAction) : '—'}</td>
+        <td style="color:#666;font-size:0.75rem;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${f.notes || ''}">${f.notes || '—'}</td>
+        <td>
+          <div class="action-row">
+            ${!f.done ? `<button class="btn-done" onclick="markDone(${f.id})">✓ Done</button>` : ''}
+            ${stage !== 'done' && !f.done ? `<button class="btn-secondary" style="font-size:0.7rem;padding:0.35rem 0.7rem" onclick="copyMsg(${f.id})">Copy Msg</button>` : ''}
+            <button class="btn-danger" onclick="removeFollower(${f.id})">✕</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+// ── Actions ────────────────────────────────────────────────────
+function markDone(id) {
+  const f = followers.find(x => x.id === id);
+  if (!f) return;
+  f.done = true;
+  f.lastAction = today();
+  save(); renderTable(); updateStats();
+  notify('@' + f.username + ' marked complete');
+}
+
+function removeFollower(id) {
+  followers = followers.filter(x => x.id !== id);
+  save(); renderTable(); updateStats();
+}
+
+function copyMsg(id) {
+  const f = followers.find(x => x.id === id);
+  if (!f) return;
+  const stage = getStage(f);
+  const tpl = { day1: config.tpl1, day2: config.tpl2, day3: config.tpl3, overdue: config.tpl3 }[stage] || '';
+  const msg = tpl.replace(/{username}/g, f.username);
+  navigator.clipboard.writeText(msg).then(() => notify('Message copied to clipboard!'));
+}
+
+// ── Stats ──────────────────────────────────────────────────────
+function updateStats() {
+  const active = followers.filter(f => !f.done);
+  document.getElementById('statTotal').textContent = active.length;
+  document.getElementById('statDay1').textContent = active.filter(f => getStage(f) === 'day1').length;
+  document.getElementById('statDay2').textContent = active.filter(f => getStage(f) === 'day2').length;
+  document.getElementById('statDay3').textContent = active.filter(f => getStage(f) === 'day3').length;
+  document.getElementById('statDone').textContent = followers.filter(f => f.done).length;
+
+  // Overdue alert
+  const overdue = followers.filter(f => getStage(f) === 'overdue');
+  const alert = document.getElementById('overdueAlert');
+  if (overdue.length) {
+    alert.style.display = 'block';
+    alert.textContent = `⚠ ${overdue.length} follower(s) are overdue — sequence hasn't been completed`;
+  } else {
+    alert.style.display = 'none';
+  }
+}
+
+// ── Email Reminder ─────────────────────────────────────────────
+function sendEmailReminder() {
+  const toEmail = config.email;
+  const due = followers.filter(f => !f.done && ['day1','day2','day3'].includes(getStage(f)));
+  const overdue = followers.filter(f => getStage(f) === 'overdue');
+
+  let body = `FOLLOWUP TRACKER — ${new Date().toDateString()}\n\n`;
+  body += `TODAY'S OUTREACH (${due.length} to contact)\n`;
+  body += `──────────────────────────────\n`;
+
+  ['day1','day2','day3'].forEach(stage => {
+    const group = due.filter(f => getStage(f) === stage);
+    if (!group.length) return;
+    body += `\n${stage.toUpperCase().replace('DAY','Day ')}:\n`;
+    group.forEach(f => {
+      const tpl = config[stage.replace('day','tpl')] || '';
+      const msg = tpl.replace(/{username}/g, f.username);
+      body += `\n@${f.username} → instagram.com/${f.username}\n`;
+      body += `Message: ${msg}\n`;
+    });
+  });
+
+  if (overdue.length) {
+    body += `\n\nOVERDUE (${overdue.length}):\n`;
+    overdue.forEach(f => { body += `@${f.username}\n`; });
+  }
+
+  const subject = `FollowUp Reminder — ${due.length} to contact today`;
+  const mailtoLink = `mailto:${toEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  window.open(mailtoLink);
+}
+
+// ── Tabs ───────────────────────────────────────────────────────
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    const names = ['tracker','add','settings'];
+    t.classList.toggle('active', names[i] === name);
+  });
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+// ── Notifications ──────────────────────────────────────────────
+function notify(msg, isError = false) {
+  const bar = document.getElementById('notifyBar');
+  bar.textContent = msg;
+  bar.style.display = 'block';
+  bar.style.background = isError ? 'rgba(240,80,80,0.1)' : 'rgba(80,240,160,0.1)';
+  bar.style.borderColor = isError ? 'rgba(240,80,80,0.3)' : 'rgba(80,240,160,0.3)';
+  bar.style.color = isError ? '#f05050' : '#50f0a0';
+  clearTimeout(bar._t);
+  bar._t = setTimeout(() => bar.style.display = 'none', 3000);
+}
+
+// ── Export/Import ──────────────────────────────────────────────
+function exportData() {
+  const data = JSON.stringify({ followers, config }, null, 2);
+  const a = document.createElement('a');
+  a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(data);
+  a.download = `followup-backup-${today()}.json`;
+  a.click();
+}
+
+function importData() {
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = '.json';
+  input.onchange = e => {
+    const r = new FileReader();
+    r.onload = ev => {
+      try {
+        const d = JSON.parse(ev.target.result);
+        if (d.followers) followers = d.followers;
+        if (d.config) config = { ...config, ...d.config };
+        save();
+        localStorage.setItem(CONFIG_KEY, JSON.stringify(config));
+        loadConfigUI(); renderTable(); updateStats();
+        notify('Data imported successfully');
+      } catch { notify('Invalid file', true); }
+    };
+    r.readAsText(e.target.files[0]);
+  };
+  input.click();
+}
+
+function clearAll() {
+  if (!confirm('Clear ALL follower data? This cannot be undone.')) return;
+  followers = [];
+  save(); renderTable(); updateStats();
+  notify('All data cleared');
+}
+
+// ── Init ───────────────────────────────────────────────────────
+load();
+loadConfigUI();
+document.getElementById('todayLabel').textContent = new Date().toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+renderTable();
+updateStats();
+</script>
+</body>
+</html>
